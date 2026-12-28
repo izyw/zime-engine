@@ -12,21 +12,21 @@
 | 最小嵌入示例 | `engine/crates/engine-core/examples/minimal.rs` | `Workspace::open` → `Session::new` → `step(Event::Text)` → 展示预编辑/候选 → `set_option` → `Select`/`Commit` → 处理 `Effect::Commit`/`Persist`/`Beep`；支持 `--data/--schema/--page/--traditional/--emoji/--fuzzy` |
 | 最小示例词库 | `engine/examples/minidict/`（3 文件） | 44 键 / 47 条目（`mini.dict.yaml` + `cn_dicts/8105.dict.yaml` + `cn_dicts/base.dict.yaml`），仅供 Quickstart 演示，无需外部词典即可编译运行 |
 | 许可文件 | `engine/LICENSE-MIT`、`engine/LICENSE-APACHE`、`engine/NOTICE.md` | 代码 MIT OR Apache-2.0；资产与派生数据许可、依赖声明（详见 §4） |
-| 拆仓准备脚本 | `engine/scripts/prepare_split.py` | 组装独立仓库树（`engine/` + `docs/` → `docs/` + 路径改写 + `.gitignore`），`--verify` 做自包含离线构建/测试/示例验证（详见 §2） |
-| 独立仓库布局兼容 | `engine/scripts/accept.py`、`engine/crates/engine-compiler/tests/migrate.rs` | `accept.py` 自动识别 `engine/docs/acceptance.md`（独立仓库 `docs/`）与宿主仓库 `docs/`；`migrate.rs::fixtures_dir()` 自动探测宿主与独立仓库的 fixture 路径 |
+| 拆仓准备脚本 | `engine/scripts/prepare_split.py` | 组装独立仓库树（`engine/` + `docs/engine/` → `docs/` + 路径改写 + `.gitignore`），`--verify` 做自包含离线构建/测试/示例验证（详见 §2） |
+| 独立仓库布局兼容 | `engine/scripts/accept.py`、`engine/crates/engine-compiler/tests/migrate.rs` | `accept.py` 自动识别 `engine/docs/acceptance.md`（独立仓库 `docs/`）与宿主仓库 `docs/engine/`；`migrate.rs::fixtures_dir()` 自动探测宿主与独立仓库的 fixture 路径 |
 | 引擎纪律修正 | `engine/crates/engine-core/src/pinyin/mod.rs` | 清除引擎源码注释中残留的旧引擎名称字样（硬约束：引擎代码与文件名不得含该字样）；全文检索 `engine/` 代码/配置/文档已无残留 |
-| C ABI 再评估 | `docs/c-abi-eval.md` | 结论：**v1 不提供 C ABI**（维持 P0-D5），附成本风险、触发条件与最小草案 |
-| 本报告与文档同步 | `docs/p4-report.md`、`docs/README.md`、`docs/design.md`、`docs/acceptance.md`、`CHANGELOG.md` | 阶段状态与索引更新 |
+| C ABI 再评估 | `docs/engine/c-abi-eval.md` | 结论：**v1 不提供 C ABI**（维持 P0-D5），附成本风险、触发条件与最小草案 |
+| 本报告与文档同步 | `docs/engine/p4-report.md`、`docs/engine/README.md`、`docs/engine/design.md`、`docs/engine/acceptance.md`、`CHANGELOG.md` | 阶段状态与索引更新 |
 
 ## 2. 拆仓方案与自包含验证
 
 ### 2.1 方案
 
-- 开发期仍在宿主仓库内同步（`engine/` 为独立 Cargo workspace，只依赖 `memmap2` 与工具用 `serde_json`；文档在 `docs/`，语料/基线在 `docs/{cases,baseline}`）。
+- 开发期仍在宿主仓库内同步（`engine/` 为独立 Cargo workspace，只依赖 `memmap2` 与工具用 `serde_json`；文档在 `docs/engine/`，语料/基线在 `docs/engine/{cases,baseline}`）。
 - 拆仓时执行 `python engine/scripts/prepare_split.py --out <dir> [--verify]`：
   1. 复制 `engine/` 到目标根（排除 `target/`、`.git/`、`__pycache__/`、`*.pyc`、`.accept/`）；
-  2. 复制 `docs/` 到目标 `docs/`（含 `design/api-v0/acceptance/bench-cases/c-abi-eval/p*-report`、`cases/`、`baseline/`）；
-  3. 文本文件（`.md/.rs/.py/.toml/.tsv/.zscript/.json/.yaml/.yml`）中 `docs/`、`docs/` → `docs/`（本次 43 个文件，注释、脚本与文档链接在独立仓库内仍有效）；
+  2. 复制 `docs/engine/` 到目标 `docs/`（含 `design/api-v0/acceptance/bench-cases/c-abi-eval/p*-report`、`cases/`、`baseline/`）；
+  3. 文本文件（`.md/.rs/.py/.toml/.tsv/.zscript/.json/.yaml/.yml`）中 `../docs/engine/`、`docs/engine/` → `docs/`（本次 43 个文件，注释、脚本与文档链接在独立仓库内仍有效）；
   4. 写 `.gitignore`（`/target`、`**/__pycache__/`、`*.pyc`、`/.accept/`）；
   5. 打印后续步骤：`cd <out> && git init && git add -A && git commit -m "initial import"`。
 - 防误删：输出目录若是源码目录、源码祖先/内部或过浅路径直接拒绝；已存在且非空需 `--force`。
@@ -77,6 +77,14 @@
 
 ## 7. 遗留与下一步
 
-- **实际拆仓执行**：运行 `prepare_split.py` 生成独立仓库 → 新建远端仓库并 `git init/add/commit/push`（需用户确认仓库名与归属/可见性）；如需保留历史可用 `git subtree split --prefix=engine` 另行合并。
-- 宿主仓库 `docs/` 仍是开发期主副本；拆仓后若在独立仓库继续演进，需要决定是否反向同步到 Zime 仓库（或把宿主改为 git 依赖/子模块）。
+- **实际拆仓执行**：已执行，见 §8。
+- **同步策略（用户确认）**：宿主仓库 `docs/engine/` 为开发期权威主副本，`prepare_split.py` 单向同步到独立仓库。
 - 可选后续：`engine-cli batch` 支持 JSONL 输入与 `.zscript` 播放模式；C1 17 条 miss 调优；`zime-bench` 压力循环基准脚本缺陷；旧用户数据 `%LOCALAPPDATA%\Zime\rime\user` 迁移/清理决策。
+
+## 8. 实际拆仓执行（2026-12-29）
+
+- **远端**：`https://github.com/izyw/zime-engine`（`izyw` 账号、公开、MIT OR Apache-2.0 声明随 `LICENSE-*`/`NOTICE.md`），默认分支 `main`，描述与 topics（`input-method`、`pinyin`、`ime`、`rust`、`chinese`）已设置。
+- **历史保留**：用 `git filter-branch --subdirectory-filter engine` 从宿主仓库提取 `engine/` 历史（5 个提交：`d6d7389` P2 → `1265f06` 旧引擎名称清理 → `7199f66` P3-A/B/C/D → `434445c` P3 真机修复 → `95fcf20` P4），路径重写为独立仓库根；其上追加布局提交 `9458d97`（引入 `docs/`、改写路径、`README.md`/`QUICKSTART.md`/`examples/`/`LICENSE-*`/`NOTICE.md`，288 文件变更），仓库共 335 个受控文件，无 `target`/数据产物入库。
+- **本地工作目录**：`C:\Users\lenovo\WorkBuddy\spaces\2026_12_15_09-53-07\zime-engine`（`main` 跟踪 `origin/main`）。
+- **新克隆验证**：从 GitHub 重新克隆到 `E:\test\scratch\zime-engine-clone`，按 `QUICKSTART.md` 离线 `cargo build --release --offline -p engine-compiler`（19.5 s）→ `build --source examples/minidict --out target/minidata`（47 条目 / 44 键 / 1956 B）→ `minimal -- --data target/minidata nihao` 输出 `上屏：你好`、`学习 你好 音节=[221, 119] 累计次数=1`。
+- **同步方式**：文档改动先在宿主仓库 `docs/engine/` 提交，再把变更文件复制到独立仓库 `docs/`（或 `prepare_split.py` 重新生成）；`engine/` 代码继续在宿主 `engine/` 开发，单向同步到独立仓库并提交推送。
