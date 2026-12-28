@@ -1,5 +1,5 @@
-//! engine-oracle（P0 基线工具）：把 docs/engine/cases/query.tsv 的查询逐条发给现网
-//! Zime 宿主服务（旧版实现），收集候选首页并写 JSON 基线（docs/engine/baseline/）。
+//! engine-oracle（P0 基线工具）：把 docs/cases/query.tsv 的查询逐条发给现网
+//! Zime 宿主服务（旧版实现），收集候选首页并写 JSON 基线（docs/baseline/）。
 //!
 //! 只依赖标准库；管道协议与 `zime-bench` 相同（HELLO 5 / SET schema / CAND / HIDE）。
 //! 会临时把服务方案切到用例方案，结束时还原对原方案快照。学习类/会话脚本不在此工具范围。

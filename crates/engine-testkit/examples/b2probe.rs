@@ -12,7 +12,7 @@ fn main() {
         .unwrap_or_else(|| "E:/test/engine/data".to_string());
     let cases = std::env::args()
         .nth(2)
-        .unwrap_or_else(|| "docs/engine/cases/query.tsv".to_string());
+        .unwrap_or_else(|| "docs/cases/query.tsv".to_string());
     let text = fs::read_to_string(&cases).unwrap();
     let mut base: Vec<String> = Vec::new();
     for line in text.lines() {

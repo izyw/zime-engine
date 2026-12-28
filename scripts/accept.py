@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""引擎验收门禁编排（docs/engine/acceptance.md §8）。
+"""引擎验收门禁编排（docs/acceptance.md §8）。
 
 用法：
   python engine/scripts/accept.py [--stage p1|p2|p3] [--skip-real]
@@ -15,9 +15,9 @@
   4. cargo test --release --workspace（Zime workspace，141 项）
   5. 隐私 / 依赖静态检查（engine-core 无网络/进程/Win32，fs 仅 data.rs 的 Workspace 打开入口）
   6. engine-fuzz（默认 ≥10 万步）
-  7. engine-replay（query + session；离线 `--old snapshot docs/engine/baseline/quality-v1.6.7.json`）
+  7. engine-replay（query + session；离线 `--old snapshot docs/baseline/quality-v1.6.7.json`）
   7b. engine-compiler migrate 冒烟（隔离目录 `E:/test/engine/migrate/`：fixture 迁移 + 只读校验 + 空/坏输入退出码）
-  8. engine-bench --gate（对照冻结预算 docs/engine/baseline/perf-v1.6.7.json）
+  8. engine-bench --gate（对照冻结预算 docs/baseline/perf-v1.6.7.json）
   9. Zime 侧回归（zime-bench / zime-sim --bench / tools/regress.py / tools/rare_words_test.py）
      —— 仅 `--with-zime` 或 `--stage p3` 时执行；P1/P2 默认跳过（宿主尚未接入新引擎）
  10. `--stage p3` 额外检查「无旧引擎残留」
@@ -941,7 +941,7 @@ def write_checklist(ctx: Ctx) -> Step:
     lines = [
         "# 真机验收清单（G4，用户执行/确认）",
         "",
-        "> 来源：docs/engine/acceptance.md §7。脚本不代签；每项请勾选并记录备注（不通过项写入 feedback.md 并转语料）。",
+        "> 来源：docs/acceptance.md §7。脚本不代签；每项请勾选并记录备注（不通过项写入 feedback.md 并转语料）。",
         "",
     ]
     for i, item in enumerate(REAL_CHECKLIST, 1):
@@ -1109,7 +1109,7 @@ def write_summary(ctx: Ctx, steps: List[Step], gates: Dict[str, dict],
 
 def parse_args(argv: List[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
-        description="Zime 拼音引擎验收门禁编排（docs/engine/acceptance.md §8）")
+        description="Zime 拼音引擎验收门禁编排（docs/acceptance.md §8）")
     ap.add_argument("--stage", choices=["p1", "p2", "p3"], default="p1")
     ap.add_argument("--skip-real", action="store_true",
                     help="跳过真机人工项（本脚本只输出清单，不代签）")

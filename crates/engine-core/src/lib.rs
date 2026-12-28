@@ -1,6 +1,6 @@
 //! Zime 拼音引擎内核。
 //!
-//! 设计见 `docs/engine/design.md`，对宿主的 API 见 `docs/engine/api-v0.md`。
+//! 设计见 `docs/design.md`，对宿主的 API 见 `docs/api-v0.md`。
 //!
 //! 硬约束：本 crate 不依赖 Win32 / 网络 / 进程启动；文件访问只允许在 `data` 模块
 //! 读取编译产物（mmap 读取），不得出现宿主配置、日志落盘或用户原文写出。

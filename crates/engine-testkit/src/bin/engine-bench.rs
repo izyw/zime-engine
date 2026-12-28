@@ -4,7 +4,7 @@
 //! ```
 //! engine-bench --data <dir> --cases <bench.tsv> --schema pinyin.full \
 //!              --warmup 500 --iters 5000 [--profile] \
-//!              --gate docs/engine/baseline/perf-v1.6.7.json --out <dir>
+//!              --gate docs/baseline/perf-v1.6.7.json --out <dir>
 //! ```
 //! 输出 `bench.json`（全部分位数、meta、预算判定）与 `bench.md`（人读表）。
 //! 退出码：0 通过；40 预算不过；41 测量无效（样本不足 / 数据或用例错误 / debug 构建）。
@@ -61,7 +61,7 @@ fn print_usage() {
         "engine-bench {}\n\
          用法：engine-bench --data <dir> --cases <bench.tsv> --schema pinyin.full \\\n\
            --warmup 500 --iters 5000 [--profile] [--repeats N] \\\n\
-           [--gate docs/engine/baseline/perf-v1.6.7.json] --out <dir>\n\
+           [--gate docs/baseline/perf-v1.6.7.json] --out <dir>\n\
          退出码：0 通过；40 预算不过；41 测量无效（含样本不足 / debug 构建）。",
         env!("CARGO_PKG_VERSION")
     );

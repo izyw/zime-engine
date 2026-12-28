@@ -31,22 +31,22 @@ cargo run --release -p engine-cli -- --data target/minidata
 | `examples/minidict/` | 最小示例词库源（仅供 Quickstart 演示，不是完整词典） |
 | `crates/engine-core/examples/minimal.rs` | 最小嵌入示例（Rust 宿主如何喂键、取候选、处理提交与学习） |
 | `scripts/` | 验收编排 `accept.py`、双拼表生成 `gen_double_pinyin.py`、拆仓准备 `prepare_split.py` |
-| 文档 | 宿主仓库 `docs/engine/`：设计、API、验收、基准、报告；独立仓库中位于 `docs/`（见「拆仓准备」） |
+| 文档 | 宿主仓库 `docs/`：设计、API、验收、基准、报告；独立仓库中位于 `docs/`（见「拆仓准备」） |
 
 ## 设计文档（设计、API、验收、报告）
 
 | 文档 | 内容 |
 |---|---|
-| [docs/engine/README.md](../docs/engine/README.md) | 文档索引与阶段记录 |
-| [docs/engine/design.md](../docs/engine/design.md) | 定位、边界、流水线、拼音/双拼、数据、用户模型、性能策略、开放策略 |
-| [docs/engine/api-v0.md](../docs/engine/api-v0.md) | 内核对宿主的 Rust API v0（类型、会话、事件、选项、保证与不变量） |
-| [docs/engine/acceptance.md](../docs/engine/acceptance.md) | 合格条件、性能预算、对拍口径、验收脚本规格 |
-| [docs/engine/bench-cases.md](../docs/engine/bench-cases.md) | 基准与对拍用例清单、语料格式、指标定义 |
-| [docs/engine/p1-report.md](../docs/engine/p1-report.md) / [p2-report.md](../docs/engine/p2-report.md) / [p3-report.md](../docs/engine/p3-report.md) / [p4-report.md](../docs/engine/p4-report.md) | 各阶段完成报告与实测数据 |
-| [docs/engine/c-abi-eval.md](../docs/engine/c-abi-eval.md) | C ABI 再评估（v1 不提供；触发条件与最小草案） |
+| [docs/README.md](docs/README.md) | 文档索引与阶段记录 |
+| [docs/design.md](docs/design.md) | 定位、边界、流水线、拼音/双拼、数据、用户模型、性能策略、开放策略 |
+| [docs/api-v0.md](docs/api-v0.md) | 内核对宿主的 Rust API v0（类型、会话、事件、选项、保证与不变量） |
+| [docs/acceptance.md](docs/acceptance.md) | 合格条件、性能预算、对拍口径、验收脚本规格 |
+| [docs/bench-cases.md](docs/bench-cases.md) | 基准与对拍用例清单、语料格式、指标定义 |
+| [docs/p1-report.md](docs/p1-report.md) / [p2-report.md](docs/p2-report.md) / [p3-report.md](docs/p3-report.md) / [p4-report.md](docs/p4-report.md) | 各阶段完成报告与实测数据 |
+| [docs/c-abi-eval.md](docs/c-abi-eval.md) | C ABI 再评估（v1 不提供；触发条件与最小草案） |
 | [NOTICE.md](NOTICE.md) | 代码双许可、资产与派生数据许可说明 |
 
-> 独立成仓后，文档路径由 `../docs/engine/` 变为 `docs/`（`prepare_split.py` 自动改写）。
+> 独立成仓后，文档路径由 `docs/` 变为 `docs/`（`prepare_split.py` 自动改写）。
 
 ## 构建与测试
 
@@ -70,7 +70,7 @@ cargo test  --release --workspace
 | 会话脚本 | 220/220 通过、`EXPECT_COMMIT` 449/449 |
 | fuzz | 100,000 步零 panic / 零不变量破坏 |
 
-> 完整报告与原始数据见 `docs/engine/p*-report.md`、`docs/engine/baseline/`。
+> 完整报告与原始数据见 `docs/p*-report.md`、`docs/baseline/`。
 
 ## 拆仓准备
 
@@ -80,7 +80,7 @@ cargo test  --release --workspace
 python engine/scripts/prepare_split.py --out <目标目录> --verify
 ```
 
-脚本会复制 `engine/` 为独立仓库根、把 `docs/engine/` 放到其 `docs/`、改写文档/注释中的相对路径（`../docs/engine/` 与 `docs/engine/` → `docs/`）、生成 `.gitignore`，并可在独立树中离线执行 `cargo test` 与嵌入示例做自包含验证（`--verify`；带 `--data <完整数据目录>` 时契约测试一并运行，否则用 `examples/minidict` 现场编译最小数据）。独立仓库根自带 `README.md`、`QUICKSTART.md`、`LICENSE-MIT`、`LICENSE-APACHE`、`NOTICE.md` 与 `Cargo.toml`，无需宿主仓库即可构建、测试与运行示例。
+脚本会复制 `engine/` 为独立仓库根、把 `docs/` 放到其 `docs/`、改写文档/注释中的相对路径（`docs/` 与 `docs/` → `docs/`）、生成 `.gitignore`，并可在独立树中离线执行 `cargo test` 与嵌入示例做自包含验证（`--verify`；带 `--data <完整数据目录>` 时契约测试一并运行，否则用 `examples/minidict` 现场编译最小数据）。独立仓库根自带 `README.md`、`QUICKSTART.md`、`LICENSE-MIT`、`LICENSE-APACHE`、`NOTICE.md` 与 `Cargo.toml`，无需宿主仓库即可构建、测试与运行示例。
 
 ## 许可
 

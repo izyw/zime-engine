@@ -1,11 +1,11 @@
 //! 对拍与回放（acceptance.md §8）。
 //!
 //! ```
-//! engine-replay --cases docs/engine/cases \
-//!               --old snapshot docs/engine/baseline/quality-v1.6.7.json \
+//! engine-replay --cases docs/cases \
+//!               --old snapshot docs/baseline/quality-v1.6.7.json \
 //!               --new "engine-cli --data E:/test/engine/data" \
 //!               --modes query,session --out E:/test/engine/accept-xxx \
-//!               [--baseline docs/engine/baseline/quality-v1.6.7.json]
+//!               [--baseline docs/baseline/quality-v1.6.7.json]
 //! ```
 //!
 //! 退出码：0 全部通过；10 质量门槛不过；20 旧端不可用/配置恢复失败；30 新端异常/输出格式坏。

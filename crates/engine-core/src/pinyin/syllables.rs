@@ -1,5 +1,5 @@
 //! 规范拼音音节表（414 个合法音节，按字典序排列）。
-//! 生成依据：`docs/engine/design.md §5` 规范拼音层；音节 id 即本表下标，属于二进制格式 v1 的一部分。
+//! 生成依据：`docs/design.md §5` 规范拼音层；音节 id 即本表下标，属于二进制格式 v1 的一部分。
 
 pub const SYLLABLES: &[&str] = &[
     "a", "ai", "an", "ang", "ao", "ba", "bai", "ban", "bang", "bao", "bei", "ben", "beng",

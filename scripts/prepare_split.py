@@ -8,8 +8,8 @@
 
 做三件事：
   1. 复制 `engine/` → `<out>/`（排除 `target/`、`.git/`、`__pycache__/`、`*.pyc`、`.accept/`）；
-  2. 复制文档 `docs/engine/` → `<out>/docs/`，并把文本文件中的宿主仓库相对路径
-     `../docs/engine/`、`docs/engine/` 改写为 `docs/`（文档、注释、脚本内的引用在独立仓库内仍有效）；
+  2. 复制文档 `docs/` → `<out>/docs/`，并把文本文件中的宿主仓库相对路径
+     `docs/`、`docs/` 改写为 `docs/`（文档、注释、脚本内的引用在独立仓库内仍有效）；
   3. 写入独立仓库 `.gitignore`（`/target`、`__pycache__/`、`*.pyc`、`/.accept/`）。
 
 `--verify`：在 `<out>` 里以独立目标目录离线执行
@@ -73,7 +73,7 @@ def rewrite_paths(path: Path) -> bool:
         s = raw.decode("utf-8")
     except UnicodeDecodeError:
         return False
-    new = s.replace("../docs/engine/", "docs/").replace("docs/engine/", "docs/")
+    new = s.replace("docs/", "docs/").replace("docs/", "docs/")
     if new != s:
         path.write_bytes(new.encode("utf-8"))
         return True

@@ -1,4 +1,4 @@
-//! 对外类型（api-v0 §3–§4）。字段与语义以 `docs/engine/api-v0.md` 为准。
+//! 对外类型（api-v0 §3–§4）。字段与语义以 `docs/api-v0.md` 为准。
 
 use std::fmt;
 use std::sync::Arc;

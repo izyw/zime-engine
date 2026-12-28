@@ -1,7 +1,7 @@
 //! `engine-compiler migrate` 端到端测试（acceptance.md §5）。
 //!
-//! - 使用 `docs/engine/cases/fixtures/migrate/` 下的旧数据 fixture（由
-//!   `docs/engine/cases/gen/gen_migrate_fixtures.py` 生成），复制到隔离测试目录后再运行，
+//! - 使用 `docs/cases/fixtures/migrate/` 下的旧数据 fixture（由
+//!   `docs/cases/gen/gen_migrate_fixtures.py` 生成），复制到隔离测试目录后再运行，
 //!   不修改 fixture 与任何真实用户目录；
 //! - 隔离根目录默认取系统临时目录；设置环境变量 `ZIME_MIGRATE_TEST_ROOT` 可指定
 //!   （验收时设为 `E:\test\engine\migrate`）；
@@ -40,7 +40,7 @@ fn test_root(name: &str) -> PathBuf {
 
 fn fixtures_dir() -> PathBuf {
     // `CARGO_MANIFEST_DIR` = `<仓库>/crates/engine-compiler`；向上两级为 `engine/`（宿主仓库）或独立仓库根。
-    // 宿主仓库：fixture 在 `<repo>/docs/engine/cases/fixtures/migrate`；
+    // 宿主仓库：fixture 在 `<repo>/docs/cases/fixtures/migrate`；
     // 独立仓库（拆仓后）：fixture 在 `<root>/docs/cases/fixtures/migrate`。两处自动探测。
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")

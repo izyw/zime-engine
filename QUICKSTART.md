@@ -135,7 +135,7 @@ for eff in out.effects {
 - `Session` 单线程使用（不实现 `Sync`），`Workspace` 可跨线程共享。
 - 选项热更新用 `s.set_option(OptionChange::PageSize(5))` 等；切方案 = 新建 `Session`。
 - 用户层（学习/置顶/删除/短语/TSV）用 `s.user()` / `s.pin_candidate(i)` / `s.erase_candidate(i)` / `s.add_phrase(code, text)` / `s.export_user_tsv()` / `s.import_user_tsv(tsv)`。
-- 完整类型与不变量见 [docs/engine/api-v0.md](../docs/engine/api-v0.md)。
+- 完整类型与不变量见 [docs/api-v0.md](docs/api-v0.md)。
 
 ## 6. 跑测试与验收
 

@@ -1,6 +1,6 @@
 //! 编译产物读取：manifest + 词典二进制（mmap，零反序列化）。
 //!
-//! 格式 v2（与 `engine-compiler` 的写出端一致，见 `docs/engine/design.md §6`）：
+//! 格式 v2（与 `engine-compiler` 的写出端一致，见 `docs/design.md §6`）：
 //! - 全部小端；文件头字段手动按字节读取，不依赖结构体布局。
 //! - manifest v2 = v1 头部/方案表 + 尾部扩展产物表（tag u8、file、hash、size），
 //!   扩展产物按 tag 登记（标点/符号/Emoji/英文/简繁等，见各功能模块常量）。

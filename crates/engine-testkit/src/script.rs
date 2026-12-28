@@ -1,4 +1,4 @@
-//! `.zscript` 会话脚本解析与执行器（docs/engine/bench-cases.md §1.2）。
+//! `.zscript` 会话脚本解析与执行器（docs/bench-cases.md §1.2）。
 //!
 //! 每条脚本包含头部（`# id:` / `# schema:` / `# options:` / `# user:`）与指令序列；
 //! 逐步推进 `Session`，在首个失败步输出行号、指令、期望与实际 `StepOutput` 摘要。
