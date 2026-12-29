@@ -40,7 +40,7 @@
 ## 3. 质量对拍与门槛
 
 **数据集**：`bench-cases.md` 定义的 C1–C16（首版 ≥ 1000 条查询用例 + ≥ 60 条会话脚本）。
-**基线**：现版 V1.6.7 在同一套语料上的结果（`docs/engine/baseline/quality-v1.6.7.json`）。需求特例（例如新引擎刻意改进、基线本身是错的）进 `docs/engine/cases/waivers.tsv`，逐条写明原因并经用户确认，不算进门槛统计。
+**基线**：现版 V1.6.7 在同一套语料上的结果（`docs/baseline/quality-v1.6.7.json`）。需求特例（例如新引擎刻意改进、基线本身是错的）进 `docs/cases/waivers.tsv`，逐条写明原因并经用户确认，不算进门槛统计。
 
 **查询类指标与门槛**（按类别分别计算，不只看总数）：
 | 指标 | 定义 | 门槛 |
@@ -82,7 +82,7 @@
 - `engine-bench`：预热 ≥ 500 步，测量 ≥ 5000 步/场景；报告 min/P50/P90/P99/max 与样本量；禁用 debug 构建（必须 `--release`）。
 - 单步计时覆盖 `Session::step` 全程（含分配、格式化当前页），不含宿主渲染与 IPC；另单列 `step` 内各阶段耗时（仅在 `--profile` 模式，避免影响主测量）。
 - 内存以 PSS 为准（P0 记录现版 PSS 作为对照；私有工作集辅记）。
-- 基准产物：`docs/engine/baseline/`（冻结基线，随仓库提交）与每次验收的 `E:\test\engine\accept-<时间戳>\`（不提交）。
+- 基准产物：`docs/baseline/`（冻结基线，随仓库提交）与每次验收的 `E:\test\engine\accept-<时间戳>\`（不提交）。
 - CI/门禁：`engine-bench --gate` 对照冻结基线，超过预算 1.2 倍或较上一版恶化 >10% 即失败；机器噪声大时取连续 3 次中位数并在报告中标注。
 
 ## 5. 迁移与回退验收
@@ -134,7 +134,7 @@ engine/
     src/bin/engine-bench.rs     # 内核性能/内存（--profile 输出阶段耗时）
     src/fuzz.rs                 # 随机事件序列（cargo-fuzz 或自写确定性伪随机）
   scripts/accept.py             # 门禁编排：单测→fuzz→回归→对拍→性能→报告
-docs/engine/
+docs/
   cases/*.tsv                   # 用例（查询/会话脚本，见 bench-cases.md）
   baseline/*.json|md            # 冻结基线（性能/质量/资源）
   waivers.tsv                   # 经确认的特例豁免
@@ -143,11 +143,11 @@ E:\test\engine\accept-<ts>\     # 每次运行产物（不入库）
 
 **`engine-replay` 规格**
 ```
-engine-replay --cases docs/engine/cases \
+engine-replay --cases docs/cases \
               --old pipe \                 # pipe=现网 Zime 服务；或 --old snapshot <json>（离线基线）
               --new "engine-cli --data <dir>" \
               --modes query,session \
-              --out <dir> [--baseline docs/engine/baseline/quality-v1.6.7.json]
+              --out <dir> [--baseline docs/baseline/quality-v1.6.7.json]
 ```
 - 旧端：共用 `engine-testkit/src/pipe.rs` 命名管道客户端（`HELLO 5`、`CONF`/`STAT`/`SET`/`CAND <hex> …`/`FLIP`/`COMMIT`/`HIDE`；`--pipe-name` 或 `ZIME_PIPE_NAME` 可指向隔离实例）。`--old pipe` 开始时读 `CONF` + `STAT` 快照（`old-conf-snapshot.json`；`trad` 不在 `CONF` 中），按 `(schema, emoji, trad, fuzzy)` 分组对可精确表达的查询取候选（`skipped` 记录不支持选项，保持输入原序），结束时逐项还原并回读校验（失败退出 20，仍写 `old-live.json`）；全程**不发送 `COMMIT`**（不触发学习、不写真实 `userfreq.tsv`）；session 模式旧端不参与。对拍学习类行为由新端 `engine-testkit` 脚本在内存 `UserOverlay`/`# user: tsv:` fixture 上执行，不触碰真实用户数据目录。
 - 新端：`engine-cli batch --cases … --out <jsonl>`（`api-v0 §9`），每条用例输出流前 `max_page × page_size` 项的 `text/comment/source/span/score` 与选择后的提交串。
@@ -157,7 +157,7 @@ engine-replay --cases docs/engine/cases \
 **`engine-bench` 规格**
 ```
 engine-bench --data <dir> --cases <bench.tsv> --schema pinyin.full \
-             --warmup 500 --iters 5000 [--profile] --gate docs/engine/baseline/perf-v1.6.7.json \
+             --warmup 500 --iters 5000 [--profile] --gate docs/baseline/perf-v1.6.7.json \
              --out <dir>
 ```
 输出 `bench.json`（每场景全部分位数、meta、预算与是否通过）、`bench.md`（人读表）；退出码 `0` 过、`40` 预算不过、`41` 测量无效（样本不足/负载异常）。
@@ -174,7 +174,7 @@ python engine/scripts/accept.py [--stage p1|p2|p3] [--skip-real] [--out E:\test\
 - 门禁适用性：G1/G3 在 p1 起必须；G2 在 p1 仅报告（`replay` 因 `quality.*` 不过记为 warn，不影响退出码；会话脚本失败仍属 G1 并失败），p2 起必须；G4 始终由用户按输出目录的 `checklist.md` 确认（脚本不代签），p3 额外执行「无 librime 残留」静态检查（仓库 `tools/optimize_rime.py`、源码/产物引用、`C:\Program Files\Zime` 文件清单、运行中 `zime-server` 模块）。
 - Zime 侧回归（`zime-bench --trials 100`、`zime-sim --bench`、`tools/regress.py --no-ui`、`tools/rare_words_test.py`）：P1/P2 默认跳过（宿主尚未接入新引擎）；`--with-zime` 时按序执行（需服务在线），`--stage p3` 自动强制执行。服务检测用命名管道 `HELLO 5`。
 - 输出：`summary.json`（`zime-engine-accept-v1`：stage、steps、gates、failed_steps、passed/exit_code、产物路径）、`summary.md`、`logs/*.log`、`fuzz.json`、`replay/`、`bench/`、`checklist.md`。
-- `engine-replay --old pipe` 已实装（2026-12-28，P2）：共享 `pipe.rs` 客户端；开始时 `CONF` + `STAT` 快照（`old-conf-snapshot.json`，`trad` 由 `STAT` 读取），按 `(schema, emoji, trad, fuzzy)` 分组对可表达选项的查询取候选（不支持选项按原序记入 `skipped`，如 `now`/`tz`/`abbrev`/`correction`/`page`），8 组细项模糊音代码直接透传（V1.6.7 旧引擎 `rime::fuzzy_derive` 逐项支持；该旧引擎已随 P3-E 移除，此段仅记录当年对拍口径），结束时按 `schema→emoji→trad→fuzzy` 还原并回读 `CONF`/`STAT` 校验，管道不可用/还原失败退出 20；全程不发 `COMMIT`。输出 `old-live.json`（`zime-old-live-v1`）与 `old-conf-snapshot.json`（`zime-old-conf-snapshot-v1`）。测试：`engine-testkit/tests/pipe_replay.rs` 3 项（假命名管道）+ `engine-replay` 单测 3 项 + `pipe.rs` 单测 4 项；真机 V1.6.7 冒烟通过（退出 0、`restored=true`、前后快照逐字节一致）。离线验收仍默认 `--old snapshot docs/engine/baseline/quality-v1.6.7.json`；`accept.py --live-old` 可切到 `--old pipe`（以 live 旧端结果为基线）。
+- `engine-replay --old pipe` 已实装（2026-12-28，P2）：共享 `pipe.rs` 客户端；开始时 `CONF` + `STAT` 快照（`old-conf-snapshot.json`，`trad` 由 `STAT` 读取），按 `(schema, emoji, trad, fuzzy)` 分组对可表达选项的查询取候选（不支持选项按原序记入 `skipped`，如 `now`/`tz`/`abbrev`/`correction`/`page`），8 组细项模糊音代码直接透传（V1.6.7 旧引擎 `rime::fuzzy_derive` 逐项支持；该旧引擎已随 P3-E 移除，此段仅记录当年对拍口径），结束时按 `schema→emoji→trad→fuzzy` 还原并回读 `CONF`/`STAT` 校验，管道不可用/还原失败退出 20；全程不发 `COMMIT`。输出 `old-live.json`（`zime-old-live-v1`）与 `old-conf-snapshot.json`（`zime-old-conf-snapshot-v1`）。测试：`engine-testkit/tests/pipe_replay.rs` 3 项（假命名管道）+ `engine-replay` 单测 3 项 + `pipe.rs` 单测 4 项；真机 V1.6.7 冒烟通过（退出 0、`restored=true`、前后快照逐字节一致）。离线验收仍默认 `--old snapshot docs/baseline/quality-v1.6.7.json`；`accept.py --live-old` 可切到 `--old pipe`（以 live 旧端结果为基线）。
 - 首轮结果见 `p1-report.md`：`--stage p1` 退出码 0（23 引擎测试 + 141 Zime 测试、fuzz 10 万步、脚本 25/25、整体 top1 94.09%、11/11 预算内、PSS 21.86 MB）。`bench` 步骤须在非“节能”电源方案下运行（节能方案 CPU 固定在 2.5GHz，内存带宽与睿频受限，长输入退格 P99 实测 0.71–0.73 ms 会超 0.6 ms 门限）。
 - **P2 实现状态（2026-12-28 首批）**：`--stage p2` 已实跑退出码 0（`E:\test\engine\accept-20261228-125926\`：28 引擎测试 + 141 Zime 测试、fuzz 10 万步、脚本 25/25、query 整体 top1 95.99%（287/299：C1 93.72%、C2 100%、C5 100%）、`require_violation` 新版 0 条、bench 11/11 预算内、PSS 22.41 MB、1 万词 25.18 MB）。P2 起 G2 转强制门禁（`--stage p2` 下 `quality.*` 不过即失败）；`--old pipe` 仍为占位。进展详见 `p2-report.md`。
 - **P2 滚动状态（2026-12-28，migrate 与 `--old pipe` 完成后）**：`engine-core` 单测 50 项、契约 19 项、compiler 测试 16 项（单测 7 + `compile.rs` 3 + `migrate.rs` 6）；会话脚本 167 条（旧 25 + C13 22 + C8 120）、查询 865 条；`engine-replay --modes query,session` 整体 top1 94.14%（814/865）、top7 100%、C8 136/136（100%）、`require` 违规 0、会话 167/167、commit 415/415；热路径优化后 `engine-bench --gate --repeats 3` 全过（长输入退格 P99 0.4446 ms ≤ 0.5 预算，PSS 29.71 MB ≤ 1.2× 限值）；`engine-compiler migrate` 集成测试 6 项 + `accept.py` 7b 冒烟通过（§5 实现状态）；`engine-replay --old pipe` 实装（`engine-testkit/src/pipe.rs` 共享客户端、`CONF`+`STAT` 快照/还原、按选项分组、不发 `COMMIT`，`tests/pipe_replay.rs` 3 项 + 真机 V1.6.7 冒烟通过，`accept.py --live-old` 可选）。`--stage p2` 连续两轮全绿将在 P2 全部条目收尾（语料扩充与排序调优、`engine-cli batch`）后统一执行。
@@ -182,8 +182,8 @@ python engine/scripts/accept.py [--stage p1|p2|p3] [--skip-real] [--out E:\test\
 - **P3 完成（2026-12-28 收尾）**：P3-A 宿主原生适配层（`crates/zime-server/src/native.rs`，`Backend::Native` 唯一后端）、P3-B 默认切换（迁移期 `legacy`/`shadow` 开关与钩子已于 P3-E 删除）、P3-C 34 项协议探针 + 隔离全量回归、P3-D 基准、P3-E 移除旧引擎（删 `legacy.rs`、`tools/optimize_rime.py`、`tools/rime_extra/`、`tools/rime_opencc/`；安装器 `remove_legacy_engine`）与真机替换安装（`C:\Program Files\Zime` 无 `rime.dll`/`rime\`，新布局 `engine\data` 8 文件 + `engine\host` 2 文件；替换前备份 `E:\test\backup\zime_install_pre_p3e`，代码回退点 `c7ecc04`）。替换后修复 `render_page` 整页展开不截断（`che` 的「砗」不再丢）与跨页候选去重（`SHOW_SEEN`/`long_pieces` 排除集/`engine_nonempty_page`；正反翻页对称、443 拼写 2055 页 0 重复 0 空页）。最终 `python engine/scripts/accept.py --stage p3 --skip-real --target-dir E:/test/cargo-target/engine` 退出码 0（`E:\test\engine\accept-20261228-232625\`）：G1 通过 13/失败 0、G2/G3 通过、G4 待用户；`tests.engine` 97 通过、`tests.zime` 202 通过、fuzz 10 万步干净、replay 会话 220/220 / `EXPECT_COMMIT` 449/449 / 整体 top1 91.85%（C1 93.58%、C2 100%）、bench 11/13 原始预算内（PSS 28.69 MB、用户 1 万词 31.21 MB，2 项在 1.2× 容差内）、`zime.bench` `[FAIL]` 0 条、`zime.sim` 0 失败（冷启动首键候选窗 498.8 ms、首键候选就绪 P50 4.69 ms、空格上屏 P50 15.55 ms、候选完整性 9/9 拼写无重复无空页每页 ≤9、实机词库首候选 80.0% 前 9 95.0%、无句柄/GDI 泄漏）、`zime.regress` 387/387、`zime.rare_words` 120 词 378 字、`p3.no_legacy_engine` PASS。详见 `p3-report.md §6`。P4 入口：拆仓准备、README/Quickstart、示例、许可文件、C ABI 再评估。
 
 **基线录制步骤（P0 已执行，2026-12-28）**
-1. [x] `zime-bench --restart "C:\Program Files\Zime\zime-server.exe" --trials 100 --md docs/engine/baseline/v1.6.7-zime-bench.md`（含冷启动；版本 `OK 5 zime-server-1.6.7`；压力循环中现版 6000 次请求失败 750 次为既有缺陷，仅记录）。
-2. [x] `zime-sim --bench --md docs/engine/baseline/v1.6.7-e2e.md`（端到端；完整性 3 项 FAIL 为现版跨页重复的既有缺陷，仅记录，配置已还原）。
+1. [x] `zime-bench --restart "C:\Program Files\Zime\zime-server.exe" --trials 100 --md docs/baseline/v1.6.7-zime-bench.md`（含冷启动；版本 `OK 5 zime-server-1.6.7`；压力循环中现版 6000 次请求失败 750 次为既有缺陷，仅记录）。
+2. [x] `zime-sim --bench --md docs/baseline/v1.6.7-e2e.md`（端到端；完整性 3 项 FAIL 为现版跨页重复的既有缺陷，仅记录，配置已还原）。
 3. [x] `query.tsv` 种子语料（203 条：C1 191 + C2 12）入库；`engine-oracle` 生成 `baseline/quality-v1.6.7.json`（旧版 C1 首候选 176/191、前 7 191/191；C2 首候选 11/12）。**C3–C16 扩充见 `bench-cases.md` §6 待办，P1 内补齐。**
 4. [x] 旧版进程 PSS/工作集/提交内存（`proc-pss` + `zime-bench`/`zime-sim` 数据）、启动与切方案耗时写入 `baseline/perf-v1.6.7.json`；预算数字已冻结（§4）。
 5. [x] 机器/系统/版本/构建元数据写入 `perf-v1.6.7.json.meta`（Windows 11 26300、i5-13400、release）。

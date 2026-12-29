@@ -32,7 +32,7 @@
 - **规范拼音**：词典与排序使用的唯一键（无调、小写、音节序列）；全拼/双拼只是它的两种键串编码。
 - **候选流**：引擎对当前输入给出的全序候选序列（惰性求值）；分页只是 `(page_size, page)` 的纯函数。
 - **对拍**：同一份输入语料分别交给旧实现（现 Zime 服务）与新引擎，逐条比较结果。
-- **基线**：P0 在现版 V1.6.7 上录下的性能、内存、候选结果与功能用例快照，存入 `docs/engine/baseline/`。
+- **基线**：P0 在现版 V1.6.7 上录下的性能、内存、候选结果与功能用例快照，存入 `docs/baseline/`。
 
 ## 基线文件（`baseline/`，冻结随仓库提交）
 
@@ -63,7 +63,7 @@ P0 遗留转 P1：`cases/query.tsv` 仅 C1/C2 种子 203 条；C3–C16 扩充�
 - [x] `engine-fuzz` 10 万步零 panic / 零不变量破坏 / 零 error；`engine-core` 契约集成测试 9 项（`tests/contract.rs`）+ `engine-compiler` 集成测试 2 项（`tests/compile.rs`）；Zime workspace 141 项全过
 - [x] `pinyin::segment` 重写为后缀 k-best DP（属性测试与暴力枚举对拍 400 例），长输入单步 P99 降到约 0.28–0.31 ms
 - [x] 验收脚本 `engine/scripts/accept.py`（`--stage p1` 退出码 0，端到端约 15 s；产物 `summary.json/md`、`logs/`、`checklist.md`）；`--with-zime` / `--stage p3` 已接入 Zime 侧回归与残留检查
-- [x] `docs/engine/`：`api-v0.md` §11 五问定稿；`acceptance.md` §3/§6/§8/§9 更新口径与实现状态；25 条会话脚本 + fixture + 生成器 `cases/gen/gen_session_scripts.py`
+- [x] `docs/`：`api-v0.md` §11 五问定稿；`acceptance.md` §3/§6/§8/§9 更新口径与实现状态；25 条会话脚本 + fixture + 生成器 `cases/gen/gen_session_scripts.py`
 
 P1 遗留转 P2（详见 [p1-report.md §5](p1-report.md)）：`engine-replay --old pipe` 现网对拍、语料扩充（C1 ≥250 / C2 ≥120 / C3 ≥60 / C15 ≥30 / C4–C13/C16，目标 ≥1000 查询 + ≥60 会话脚本（§2 合计 ≥100））、双拼/模糊/简拼/纠错/标点/日期/符号/迁移等 P2 功能、`engine-compiler` 测试补齐、`engine-cli batch` 完善、Zime 侧回归与真机 G4（切换前）。
 
@@ -94,8 +94,8 @@ P2 收尾（2026-12-28，详见 [p2-report.md §7–§8](p2-report.md)）：语�
 
 ## P4 完成（2026-12-29，详见 [p4-report.md](p4-report.md)）
 
-- **拆仓准备**：`engine/scripts/prepare_split.py` 组装独立仓库树（`engine/` + `docs/engine/` → `docs/`、路径改写 43 个文件、`.gitignore`），`--verify` 自包含离线验证通过（完整数据 14 套件 102/0、`minidict` 102/0，`E:\test\engine-split-v5/v6`）；`accept.py`、`tests/migrate.rs` 兼容独立仓库布局；`engine/` 内已无旧引擎名称字样残留。
+- **拆仓准备**：`engine/scripts/prepare_split.py` 组装独立仓库树（`engine/` + `docs/` → `docs/`、路径改写 43 个文件、`.gitignore`），`--verify` 自包含离线验证通过（完整数据 14 套件 102/0、`minidict` 102/0，`E:\test\engine-split-v5/v6`）；`accept.py`、`tests/migrate.rs` 兼容独立仓库布局；`engine/` 内已无旧引擎名称字样残留。
 - **文档与示例**：`engine/README.md`、`engine/QUICKSTART.md`、`engine/crates/engine-core/examples/minimal.rs`（最小嵌入）、`engine/examples/minidict/`（44 键/47 条目演示词库）；实测 `minimal` 输出「上屏：你好」、`engine-cli` 交互输出 `Commit("你好")` + `Persist`。
 - **许可**：`engine/LICENSE-MIT`、`engine/LICENSE-APACHE`（Apache-2.0 官方全文）、`engine/NOTICE.md`（代码 MIT OR Apache-2.0；OpenCC 资产 Apache-2.0；派生数据不随仓分发、随上游词库许可；Zime 宿主 GPL-3.0 独立）。
 - **C ABI 再评估**：结论 **v1 不提供**（维持 P0-D5），依据、成本/风险、触发条件与最小草案见 [c-abi-eval.md](c-abi-eval.md)。
-- **实际拆仓（2026-12-29）**：独立仓库 `https://github.com/izyw/zime-engine`（公开）已创建并推送，保留 `engine/` 历史 5 个提交 + 布局提交；新克隆按 `QUICKSTART.md` 离线构建并跑 `minimal` 输出「上屏：你好」；宿主仓库 `docs/engine/` 仍为权威主副本，文档与代码单向同步到独立仓库（详见 `p4-report.md §8`）。
+- **实际拆仓（2026-12-29）**：独立仓库 `https://github.com/izyw/zime-engine`（公开）已创建并推送，保留 `engine/` 历史 5 个提交 + 布局提交；新克隆按 `QUICKSTART.md` 离线构建并跑 `minimal` 输出「上屏：你好」；宿主仓库 `docs/` 仍为权威主副本，文档与代码单向同步到独立仓库（详见 `p4-report.md §8`）。

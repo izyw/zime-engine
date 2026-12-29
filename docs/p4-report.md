@@ -12,21 +12,21 @@
 | 最小嵌入示例 | `engine/crates/engine-core/examples/minimal.rs` | `Workspace::open` → `Session::new` → `step(Event::Text)` → 展示预编辑/候选 → `set_option` → `Select`/`Commit` → 处理 `Effect::Commit`/`Persist`/`Beep`；支持 `--data/--schema/--page/--traditional/--emoji/--fuzzy` |
 | 最小示例词库 | `engine/examples/minidict/`（3 文件） | 44 键 / 47 条目（`mini.dict.yaml` + `cn_dicts/8105.dict.yaml` + `cn_dicts/base.dict.yaml`），仅供 Quickstart 演示，无需外部词典即可编译运行 |
 | 许可文件 | `engine/LICENSE-MIT`、`engine/LICENSE-APACHE`、`engine/NOTICE.md` | 代码 MIT OR Apache-2.0；资产与派生数据许可、依赖声明（详见 §4） |
-| 拆仓准备脚本 | `engine/scripts/prepare_split.py` | 组装独立仓库树（`engine/` + `docs/engine/` → `docs/` + 路径改写 + `.gitignore`），`--verify` 做自包含离线构建/测试/示例验证（详见 §2） |
-| 独立仓库布局兼容 | `engine/scripts/accept.py`、`engine/crates/engine-compiler/tests/migrate.rs` | `accept.py` 自动识别 `engine/docs/acceptance.md`（独立仓库 `docs/`）与宿主仓库 `docs/engine/`；`migrate.rs::fixtures_dir()` 自动探测宿主与独立仓库的 fixture 路径 |
+| 拆仓准备脚本 | `engine/scripts/prepare_split.py` | 组装独立仓库树（`engine/` + `docs/` → `docs/` + 路径改写 + `.gitignore`），`--verify` 做自包含离线构建/测试/示例验证（详见 §2） |
+| 独立仓库布局兼容 | `engine/scripts/accept.py`、`engine/crates/engine-compiler/tests/migrate.rs` | `accept.py` 自动识别 `engine/docs/acceptance.md`（独立仓库 `docs/`）与宿主仓库 `docs/`；`migrate.rs::fixtures_dir()` 自动探测宿主与独立仓库的 fixture 路径 |
 | 引擎纪律修正 | `engine/crates/engine-core/src/pinyin/mod.rs` | 清除引擎源码注释中残留的旧引擎名称字样（硬约束：引擎代码与文件名不得含该字样）；全文检索 `engine/` 代码/配置/文档已无残留 |
-| C ABI 再评估 | `docs/engine/c-abi-eval.md` | 结论：**v1 不提供 C ABI**（维持 P0-D5），附成本风险、触发条件与最小草案 |
-| 本报告与文档同步 | `docs/engine/p4-report.md`、`docs/engine/README.md`、`docs/engine/design.md`、`docs/engine/acceptance.md`、`CHANGELOG.md` | 阶段状态与索引更新 |
+| C ABI 再评估 | `docs/c-abi-eval.md` | 结论：**v1 不提供 C ABI**（维持 P0-D5），附成本风险、触发条件与最小草案 |
+| 本报告与文档同步 | `docs/p4-report.md`、`docs/README.md`、`docs/design.md`、`docs/acceptance.md`、`CHANGELOG.md` | 阶段状态与索引更新 |
 
 ## 2. 拆仓方案与自包含验证
 
 ### 2.1 方案
 
-- 开发期仍在宿主仓库内同步（`engine/` 为独立 Cargo workspace，只依赖 `memmap2` 与工具用 `serde_json`；文档在 `docs/engine/`，语料/基线在 `docs/engine/{cases,baseline}`）。
+- 开发期仍在宿主仓库内同步（`engine/` 为独立 Cargo workspace，只依赖 `memmap2` 与工具用 `serde_json`；文档在 `docs/`，语料/基线在 `docs/{cases,baseline}`）。
 - 拆仓时执行 `python engine/scripts/prepare_split.py --out <dir> [--verify]`：
   1. 复制 `engine/` 到目标根（排除 `target/`、`.git/`、`__pycache__/`、`*.pyc`、`.accept/`）；
-  2. 复制 `docs/engine/` 到目标 `docs/`（含 `design/api-v0/acceptance/bench-cases/c-abi-eval/p*-report`、`cases/`、`baseline/`）；
-  3. 文本文件（`.md/.rs/.py/.toml/.tsv/.zscript/.json/.yaml/.yml`）中 `../docs/engine/`、`docs/engine/` → `docs/`（本次 43 个文件，注释、脚本与文档链接在独立仓库内仍有效）；
+  2. 复制 `docs/` 到目标 `docs/`（含 `design/api-v0/acceptance/bench-cases/c-abi-eval/p*-report`、`cases/`、`baseline/`）；
+  3. 文本文件（`.md/.rs/.py/.toml/.tsv/.zscript/.json/.yaml/.yml`）中 `docs/`、`docs/` → `docs/`（本次 43 个文件，注释、脚本与文档链接在独立仓库内仍有效）；
   4. 写 `.gitignore`（`/target`、`**/__pycache__/`、`*.pyc`、`/.accept/`）；
   5. 打印后续步骤：`cd <out> && git init && git add -A && git commit -m "initial import"`。
 - 防误删：输出目录若是源码目录、源码祖先/内部或过浅路径直接拒绝；已存在且非空需 `--force`。
@@ -78,7 +78,7 @@
 ## 7. 遗留与下一步
 
 - **实际拆仓执行**：已执行，见 §8。
-- **同步策略（用户确认）**：宿主仓库 `docs/engine/` 为开发期权威主副本，`prepare_split.py` 单向同步到独立仓库。
+- **同步策略（用户确认）**：宿主仓库 `docs/` 为开发期权威主副本，`prepare_split.py` 单向同步到独立仓库。
 - 小项核查（2026-12-29，详见 §10 末条）：C1 17 条 top1 miss 已分析（均为 `require=top7` 近音先验并列，不改排序）；`zime-bench` 压力循环隔离复跑 0 失败 `[PASS]`；`zime-voice-cli` 未读字段警告已消除。
 - 剩余可选：旧用户数据 `%LOCALAPPDATA%\Zime\rime\user` 迁移/清理决策；旧 `userfreq.tsv` 单字计数迁移降权（§9.3）。
 - 已完成（本轮）：`engine-cli batch` JSONL 输入与 `.zscript` 播放模式，见 §10。
@@ -89,7 +89,7 @@
 - **历史保留**：用 `git filter-branch --subdirectory-filter engine` 从宿主仓库提取 `engine/` 历史（5 个提交：`d6d7389` P2 → `1265f06` 旧引擎名称清理 → `7199f66` P3-A/B/C/D → `434445c` P3 真机修复 → `95fcf20` P4），路径重写为独立仓库根；其上追加布局提交 `9458d97`（引入 `docs/`、改写路径、`README.md`/`QUICKSTART.md`/`examples/`/`LICENSE-*`/`NOTICE.md`，288 文件变更），仓库共 335 个受控文件，无 `target`/数据产物入库。
 - **本地工作目录**：`C:\Users\lenovo\WorkBuddy\spaces\2026_12_15_09-53-07\zime-engine`（`main` 跟踪 `origin/main`）。
 - **新克隆验证**：从 GitHub 重新克隆到 `E:\test\scratch\zime-engine-clone`，按 `QUICKSTART.md` 离线 `cargo build --release --offline -p engine-compiler`（19.5 s）→ `build --source examples/minidict --out target/minidata`（47 条目 / 44 键 / 1956 B）→ `minimal -- --data target/minidata nihao` 输出 `上屏：你好`、`学习 你好 音节=[221, 119] 累计次数=1`。
-- **同步方式**：文档改动先在宿主仓库 `docs/engine/` 提交，再把变更文件复制到独立仓库 `docs/`（或 `prepare_split.py` 重新生成）；`engine/` 代码继续在宿主 `engine/` 开发，单向同步到独立仓库并提交推送。
+- **同步方式**：文档改动先在宿主仓库 `docs/` 提交，再把变更文件复制到独立仓库 `docs/`（或 `prepare_split.py` 重新生成）；`engine/` 代码继续在宿主 `engine/` 开发，单向同步到独立仓库并提交推送。
 
 ## 9. 自测与核查记录（2026-12-29，不升版本号）
 
@@ -139,12 +139,25 @@
   - JSONL 查询：逐行对象或整个文件为 JSON 数组；字段 `id`（缺省 `q-<n>`）、`cat`、`schema`（缺省 `pinyin.full`）、`options`、`input`（必填）、`expect`（`a|b` 字符串或字符串数组，`null`/缺省为空）、`require`（缺省 `top7`），其它字段忽略（可直接回灌输出 JSONL）；复用原有查询输出逻辑（`C16` 标点直通 `punct()`、`select0` 独立会话重放、`--max-page`）。
   - `.zscript` 播放：单文件或目录（目录取 `*.zscript` 排序），复用 `engine-testkit::script::parse_script` + `run_script`（用户层为脚本头 `clean`/`fixture:`/`tsv:` 构造的独立用户层，不触碰真实数据目录）；每脚本输出一行 `{"kind":"script","id","file","schema","options","user","passed","steps","commit_total","commit_ok","error"}`，解析失败也记一行 `passed=false`；stdout `batch 完成：脚本 N 个（通过 X，失败 Y），输出 …`；有失败脚本时返回错误（退出码 1）。
 - **冒烟实测**（`E:/test/engine/data`）：
-  - TSV：`--cases docs/engine/cases/query.tsv` → `batch 完成：1544 例（失败 0）`，输出 1544 行，字段与既有输出一致（`q-c1-0001`/`q-c1-0002` 抽查逐字段一致），退出码 0。
+  - TSV：`--cases docs/cases/query.tsv` → `batch 完成：1544 例（失败 0）`，输出 1544 行，字段与既有输出一致（`q-c1-0001`/`q-c1-0002` 抽查逐字段一致），退出码 0。
   - JSONL：4 条覆盖 `expect` 数组 / `a|b` 字符串 / 缺省 `id`/`schema`/`cat`/`options`/`require` / `expect:null` 与 `expect:[]` → 4 行输出、`j1 nihao ["你好"]` 等 4 项；缺 `input` 报错退出码 1（`第 2 条缺少 input`）。
-  - `.zscript`：单脚本 `c13_01_learn_to_front.zscript` → `passed=true steps=20 commit_ok=2/2`；整目录 `docs/engine/cases/session` **220 个脚本全部通过**（5440 步、449 次提交全部成功，退出码 0）；断言失败脚本（`ASSERT_PAGE 根本不存在`）输出 `passed=false` 与失败上下文（期望/实际/最近输出）且退出码 1。
+  - `.zscript`：单脚本 `c13_01_learn_to_front.zscript` → `passed=true steps=20 commit_ok=2/2`；整目录 `docs/cases/session` **220 个脚本全部通过**（5440 步、449 次提交全部成功，退出码 0）；断言失败脚本（`ASSERT_PAGE 根本不存在`）输出 `passed=false` 与失败上下文（期望/实际/最近输出）且退出码 1。
 - **测试**：`engine-cli` 新增 4 个单元测试（JSONL 默认值与 `expect` 两种写法、JSON 数组、错误路径、类型识别/嗅探）；`cargo test --release --offline --workspace` **106 passed / 0 failed**（15 个测试二进制；较 §9.5 的 102 增加 4 个 `engine-cli` 单测，其余套件不变）。
 - **文档**：`api-v0.md §9` 更新命令形态与三种输入说明；`c-abi-eval.md` 同步描述。
 - **其他小项核查（2026-12-29）**：
   - **C1 17 条 top1 miss**（`q-c1-0045/0060/0062/0068/0084/0098/0101/0119/0141/0155/0157/0176/0219/0239/0241/0246/0255`）：17 条均为 `require=top7`，top7 命中 100%、`require` 违规 0；其中 12 条在旧基线 `baseline/quality-v1.6.7.json` 中同样 top1 未中（0/12 命中），其余 5 条为 P2 新增用例。分数差：4 条 ≤11 分、2 条并列（`jingli` 经理/经历 23033、`chuliqi` 处理器/出力气 16437），其余为词典词频先验差（2k–10.7k），属近音近义并列的期望偏好，不为此过拟合调排序。
   - **`zime-bench` 压力循环**：在隔离服务（`ZIME_DATA_DIR=E:/test/scratch/zime_stress_iso`，副本配置、空用户层）运行 `zime-bench --trials 20 --md E:/test/scratch/bench_iso.md`，1500 轮（HIDE+CAND+FLIP+COMMIT）6000 次请求 **0 失败**，`[PASS] 无请求失败，句柄/GDI 无泄漏`（句柄 +1、GDI -1）；p3 记录的 750 次失败未再复现。
   - **`zime-voice-cli.rs:59` 警告**：`DecodeResult.trace` 冗余（trace 输出已用局部变量），移除字段与构造项；`cargo check --release --offline -p zime-voice` 0 警告；宿主 `cargo test --release --offline --workspace` 仍 **209 passed / 0 failed**。
+
+## 11. 引擎程序完整性检查（2026-12-29，不升版本号）
+
+- **同步核对**：宿主仓库与独立仓库工作树干净、与 `origin/main` 同步（宿主 `26c1c66`、独立 `477a354`，`rev-list --left-right --count` 均为 `0 0`）。受控文件一一对应：宿主 `engine` 目录 61 个 ↔ 独立仓库非 `docs` 目录 61 个；宿主 `docs/engine` 目录 274 个 ↔ 独立 `docs` 目录 274 个（无缺漏、无多余）。
+- **发现并修复**：
+  - 独立仓库 `docs` 目录中 6 个文档（`README.md`、`acceptance.md`、`api-v0.md`、`design.md`、`p2-report.md`、`p4-report.md`）共 29 处残留宿主路径 `docs/engine` 前缀引用 —— 原因是前几次文档同步直接复制宿主文件，未执行 `prepare_split.py` 的 `rewrite_paths`（初始导入 `9458d97` 中原为 0 处）。已按规则把 `docs/engine` 前缀归一化为 `docs`（含命令示例 `--cases docs/cases/...`，独立仓内可直接运行），归一化后逐字节比对：引擎 61/61、docs 274/274 完全一致。
+  - 独立仓库 `.gitignore` 工作区为 CRLF（宿主 LF）：两仓 `core.autocrlf=true`，git 对象层（`git show HEAD:.gitignore`）本均为 LF，属检出形态差异；已把工作区重写为 LF，git 内容层两仓一致。
+  - 清理 ignored 残留：独立仓库 `target/`（104 MB 构建产物）；宿主 `__pycache__` 无残留。
+- **约束与构建复验**：
+  - 禁用名 `rime`：宿主 `engine/` 文件名与内容 0 命中；独立仓库非 `docs/` 区域 0 命中（`docs/` 内命中仅历史记录、旧引擎对拍口径、基线快照与迁移夹具 `docs/cases/fixtures/migrate/rime/`，属应保留资料）。
+  - 脚本语法：`prepare_split.py`、`accept.py`、`gen_double_pinyin.py` `py_compile` 通过（临时缓存前缀，不污染仓库）。
+  - 独立仓 `cargo test --release --offline --workspace`（外部 target 目录）**106 passed / 0 failed**；`engine-core` 依赖仅 `memmap2`；crates 4 个（`engine-core`/`engine-compiler`/`engine-testkit`/`engine-cli`）。
+- **同步口径提示**：之后文档同步到独立仓库必须统一走 `prepare_split.py` 的路径改写（或对其输出做 `docs/engine` 前缀 → `docs` 的归一化），避免再次出现宿主路径残留。

@@ -447,7 +447,7 @@ engine-bench --data <dir> [--schema …] [--warmup N] --iters N --out <json/md> 
 
 `engine-cli batch` 是脚本和 CI 的稳定入口，按 `--cases` 自动识别三种输入（按扩展名/是否目录判定；未知扩展名按首个非空非注释行是否以 `{`/`[` 开头区分 JSON 与 TSV）：
 
-- **TSV 查询**：`bench-cases.md` §1.1 定义的 `*.tsv`（如 `docs/engine/cases/query.tsv`），含 C16 标点选项与 `select0`；
+- **TSV 查询**：`bench-cases.md` §1.1 定义的 `*.tsv`（如 `docs/cases/query.tsv`），含 C16 标点选项与 `select0`；
 - **JSONL 查询**：`*.jsonl`/`*.ndjson`，每行一个查询对象，或整个文件为一个 JSON 数组。字段：`id`（缺省 `q-<n>`）、`cat`、`schema`（缺省 `pinyin.full`）、`options`、`input`（必填）、`expect`（`a|b` 字符串或字符串数组，`null`/缺省为空数组）、`require`（缺省 `top7`）；其它字段（如回放输出的 `texts`/`candidates`）忽略，可直接回灌输出 JSONL；
 - **`.zscript` 播放**：单个 `*.zscript` 文件或脚本目录（按文件名排序取其中 `*.zscript`），复用 `engine-testkit::script` 解析并逐脚本执行断言。每个脚本输出一行 `{"kind":"script","id","file","schema","options","user","passed","steps","commit_total","commit_ok","error"}`（解析失败也记一行 `passed=false`），stdout 打印 `batch 完成：脚本 N 个（通过 X，失败 Y），输出 …`，有失败脚本时退出码 1。
 
